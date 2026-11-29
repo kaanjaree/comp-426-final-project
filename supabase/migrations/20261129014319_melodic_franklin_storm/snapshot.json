@@ -1,0 +1,2006 @@
+{
+  "type": "base",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6378b406-056d-467e-acee-8405f37393e9",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grocery_purchases"
+      ],
+      "writes": [
+        "s|tbl|public.grocery_purchases",
+        "n|tbl|public.grocery_purchases",
+        "e|tbl|public.grocery_purchases",
+        "n|rel|public.grocery_purchases",
+        "n|type|public.grocery_purchases",
+        "n|rel|public.grocery_purchases_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "household_members"
+      ],
+      "writes": [
+        "s|tbl|public.household_members",
+        "n|tbl|public.household_members",
+        "e|tbl|public.household_members",
+        "n|rel|public.household_members",
+        "n|type|public.household_members",
+        "n|rel|public.household_members_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "households"
+      ],
+      "writes": [
+        "s|tbl|public.households",
+        "n|tbl|public.households",
+        "e|tbl|public.households",
+        "n|rel|public.households",
+        "n|type|public.households",
+        "n|rel|public.households_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ingredients"
+      ],
+      "writes": [
+        "s|tbl|public.ingredients",
+        "n|tbl|public.ingredients",
+        "e|tbl|public.ingredients",
+        "n|rel|public.ingredients",
+        "n|type|public.ingredients",
+        "n|rel|public.ingredients_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "inventory_items"
+      ],
+      "writes": [
+        "s|tbl|public.inventory_items",
+        "n|tbl|public.inventory_items",
+        "e|tbl|public.inventory_items",
+        "n|rel|public.inventory_items",
+        "n|type|public.inventory_items",
+        "n|rel|public.inventory_items_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "meal_plans"
+      ],
+      "writes": [
+        "s|tbl|public.meal_plans",
+        "n|tbl|public.meal_plans",
+        "e|tbl|public.meal_plans",
+        "n|rel|public.meal_plans",
+        "n|type|public.meal_plans",
+        "n|rel|public.meal_plans_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|tbl|public.profiles",
+        "n|tbl|public.profiles",
+        "e|tbl|public.profiles",
+        "n|rel|public.profiles",
+        "n|type|public.profiles",
+        "n|rel|public.profiles_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipe_ingredients"
+      ],
+      "writes": [
+        "s|tbl|public.recipe_ingredients",
+        "n|tbl|public.recipe_ingredients",
+        "e|tbl|public.recipe_ingredients",
+        "n|rel|public.recipe_ingredients",
+        "n|type|public.recipe_ingredients",
+        "n|rel|public.recipe_ingredients_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipes"
+      ],
+      "writes": [
+        "s|tbl|public.recipes",
+        "n|tbl|public.recipes",
+        "e|tbl|public.recipes",
+        "n|rel|public.recipes",
+        "n|type|public.recipes",
+        "n|rel|public.recipes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_recipes"
+      ],
+      "writes": [
+        "s|tbl|public.saved_recipes",
+        "n|tbl|public.saved_recipes",
+        "e|tbl|public.saved_recipes",
+        "n|rel|public.saved_recipes",
+        "n|type|public.saved_recipes",
+        "n|rel|public.saved_recipes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_logs"
+      ],
+      "writes": [
+        "s|tbl|public.waste_logs",
+        "n|tbl|public.waste_logs",
+        "e|tbl|public.waste_logs",
+        "n|rel|public.waste_logs",
+        "n|type|public.waste_logs",
+        "n|rel|public.waste_logs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grocery_purchases"
+      ],
+      "writes": [
+        "s|fk|public.grocery_purchases.grocery_purchases_household_id_households_id_fkey",
+        "n|fk|public.grocery_purchases.grocery_purchases_household_id_households_id_fkey",
+        "e|fk|public.grocery_purchases.grocery_purchases_household_id_households_id_fkey",
+        "n|con|public.grocery_purchases.grocery_purchases_household_id_households_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grocery_purchases",
+        "n|sch|public",
+        "n|tbl|public.households",
+        "n|sch|public",
+        "n|col|public.grocery_purchases.household_id",
+        "n|col|public.households.id",
+        "e|uniqueness|public.households.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grocery_purchases"
+      ],
+      "writes": [
+        "s|fk|public.grocery_purchases.grocery_purchases_purchased_by_profiles_id_fkey",
+        "n|fk|public.grocery_purchases.grocery_purchases_purchased_by_profiles_id_fkey",
+        "e|fk|public.grocery_purchases.grocery_purchases_purchased_by_profiles_id_fkey",
+        "n|con|public.grocery_purchases.grocery_purchases_purchased_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grocery_purchases",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.grocery_purchases.purchased_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "household_members"
+      ],
+      "writes": [
+        "s|fk|public.household_members.household_members_household_id_households_id_fkey",
+        "n|fk|public.household_members.household_members_household_id_households_id_fkey",
+        "e|fk|public.household_members.household_members_household_id_households_id_fkey",
+        "n|con|public.household_members.household_members_household_id_households_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.household_members",
+        "n|sch|public",
+        "n|tbl|public.households",
+        "n|sch|public",
+        "n|col|public.household_members.household_id",
+        "n|col|public.households.id",
+        "e|uniqueness|public.households.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "household_members"
+      ],
+      "writes": [
+        "s|fk|public.household_members.household_members_user_id_profiles_id_fkey",
+        "n|fk|public.household_members.household_members_user_id_profiles_id_fkey",
+        "e|fk|public.household_members.household_members_user_id_profiles_id_fkey",
+        "n|con|public.household_members.household_members_user_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.household_members",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.household_members.user_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "households"
+      ],
+      "writes": [
+        "s|fk|public.households.households_created_by_profiles_id_fkey",
+        "n|fk|public.households.households_created_by_profiles_id_fkey",
+        "e|fk|public.households.households_created_by_profiles_id_fkey",
+        "n|con|public.households.households_created_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.households",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.households.created_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inventory_items"
+      ],
+      "writes": [
+        "s|fk|public.inventory_items.inventory_items_household_id_households_id_fkey",
+        "n|fk|public.inventory_items.inventory_items_household_id_households_id_fkey",
+        "e|fk|public.inventory_items.inventory_items_household_id_households_id_fkey",
+        "n|con|public.inventory_items.inventory_items_household_id_households_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|tbl|public.households",
+        "n|sch|public",
+        "n|col|public.inventory_items.household_id",
+        "n|col|public.households.id",
+        "e|uniqueness|public.households.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inventory_items"
+      ],
+      "writes": [
+        "s|fk|public.inventory_items.inventory_items_ingredient_id_ingredients_id_fkey",
+        "n|fk|public.inventory_items.inventory_items_ingredient_id_ingredients_id_fkey",
+        "e|fk|public.inventory_items.inventory_items_ingredient_id_ingredients_id_fkey",
+        "n|con|public.inventory_items.inventory_items_ingredient_id_ingredients_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|tbl|public.ingredients",
+        "n|sch|public",
+        "n|col|public.inventory_items.ingredient_id",
+        "n|col|public.ingredients.id",
+        "e|uniqueness|public.ingredients.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inventory_items"
+      ],
+      "writes": [
+        "s|fk|public.inventory_items.inventory_items_purchase_id_grocery_purchases_id_fkey",
+        "n|fk|public.inventory_items.inventory_items_purchase_id_grocery_purchases_id_fkey",
+        "e|fk|public.inventory_items.inventory_items_purchase_id_grocery_purchases_id_fkey",
+        "n|con|public.inventory_items.inventory_items_purchase_id_grocery_purchases_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|tbl|public.grocery_purchases",
+        "n|sch|public",
+        "n|col|public.inventory_items.purchase_id",
+        "n|col|public.grocery_purchases.id",
+        "e|uniqueness|public.grocery_purchases.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inventory_items"
+      ],
+      "writes": [
+        "s|fk|public.inventory_items.inventory_items_added_by_profiles_id_fkey",
+        "n|fk|public.inventory_items.inventory_items_added_by_profiles_id_fkey",
+        "e|fk|public.inventory_items.inventory_items_added_by_profiles_id_fkey",
+        "n|con|public.inventory_items.inventory_items_added_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.inventory_items.added_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meal_plans"
+      ],
+      "writes": [
+        "s|fk|public.meal_plans.meal_plans_household_id_households_id_fkey",
+        "n|fk|public.meal_plans.meal_plans_household_id_households_id_fkey",
+        "e|fk|public.meal_plans.meal_plans_household_id_households_id_fkey",
+        "n|con|public.meal_plans.meal_plans_household_id_households_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meal_plans",
+        "n|sch|public",
+        "n|tbl|public.households",
+        "n|sch|public",
+        "n|col|public.meal_plans.household_id",
+        "n|col|public.households.id",
+        "e|uniqueness|public.households.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meal_plans"
+      ],
+      "writes": [
+        "s|fk|public.meal_plans.meal_plans_recipe_id_recipes_id_fkey",
+        "n|fk|public.meal_plans.meal_plans_recipe_id_recipes_id_fkey",
+        "e|fk|public.meal_plans.meal_plans_recipe_id_recipes_id_fkey",
+        "n|con|public.meal_plans.meal_plans_recipe_id_recipes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meal_plans",
+        "n|sch|public",
+        "n|tbl|public.recipes",
+        "n|sch|public",
+        "n|col|public.meal_plans.recipe_id",
+        "n|col|public.recipes.id",
+        "e|uniqueness|public.recipes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "meal_plans"
+      ],
+      "writes": [
+        "s|fk|public.meal_plans.meal_plans_planned_by_profiles_id_fkey",
+        "n|fk|public.meal_plans.meal_plans_planned_by_profiles_id_fkey",
+        "e|fk|public.meal_plans.meal_plans_planned_by_profiles_id_fkey",
+        "n|con|public.meal_plans.meal_plans_planned_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.meal_plans",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.meal_plans.planned_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipe_ingredients"
+      ],
+      "writes": [
+        "s|fk|public.recipe_ingredients.recipe_ingredients_recipe_id_recipes_id_fkey",
+        "n|fk|public.recipe_ingredients.recipe_ingredients_recipe_id_recipes_id_fkey",
+        "e|fk|public.recipe_ingredients.recipe_ingredients_recipe_id_recipes_id_fkey",
+        "n|con|public.recipe_ingredients.recipe_ingredients_recipe_id_recipes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.recipe_ingredients",
+        "n|sch|public",
+        "n|tbl|public.recipes",
+        "n|sch|public",
+        "n|col|public.recipe_ingredients.recipe_id",
+        "n|col|public.recipes.id",
+        "e|uniqueness|public.recipes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipe_ingredients"
+      ],
+      "writes": [
+        "s|fk|public.recipe_ingredients.recipe_ingredients_ingredient_id_ingredients_id_fkey",
+        "n|fk|public.recipe_ingredients.recipe_ingredients_ingredient_id_ingredients_id_fkey",
+        "e|fk|public.recipe_ingredients.recipe_ingredients_ingredient_id_ingredients_id_fkey",
+        "n|con|public.recipe_ingredients.recipe_ingredients_ingredient_id_ingredients_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.recipe_ingredients",
+        "n|sch|public",
+        "n|tbl|public.ingredients",
+        "n|sch|public",
+        "n|col|public.recipe_ingredients.ingredient_id",
+        "n|col|public.ingredients.id",
+        "e|uniqueness|public.ingredients.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "recipes"
+      ],
+      "writes": [
+        "s|fk|public.recipes.recipes_created_by_profiles_id_fkey",
+        "n|fk|public.recipes.recipes_created_by_profiles_id_fkey",
+        "e|fk|public.recipes.recipes_created_by_profiles_id_fkey",
+        "n|con|public.recipes.recipes_created_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.recipes",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.recipes.created_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_recipes"
+      ],
+      "writes": [
+        "s|fk|public.saved_recipes.saved_recipes_user_id_profiles_id_fkey",
+        "n|fk|public.saved_recipes.saved_recipes_user_id_profiles_id_fkey",
+        "e|fk|public.saved_recipes.saved_recipes_user_id_profiles_id_fkey",
+        "n|con|public.saved_recipes.saved_recipes_user_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_recipes",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.saved_recipes.user_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_recipes"
+      ],
+      "writes": [
+        "s|fk|public.saved_recipes.saved_recipes_recipe_id_recipes_id_fkey",
+        "n|fk|public.saved_recipes.saved_recipes_recipe_id_recipes_id_fkey",
+        "e|fk|public.saved_recipes.saved_recipes_recipe_id_recipes_id_fkey",
+        "n|con|public.saved_recipes.saved_recipes_recipe_id_recipes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_recipes",
+        "n|sch|public",
+        "n|tbl|public.recipes",
+        "n|sch|public",
+        "n|col|public.saved_recipes.recipe_id",
+        "n|col|public.recipes.id",
+        "e|uniqueness|public.recipes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_logs"
+      ],
+      "writes": [
+        "s|fk|public.waste_logs.waste_logs_inventory_item_id_inventory_items_id_fkey",
+        "n|fk|public.waste_logs.waste_logs_inventory_item_id_inventory_items_id_fkey",
+        "e|fk|public.waste_logs.waste_logs_inventory_item_id_inventory_items_id_fkey",
+        "n|con|public.waste_logs.waste_logs_inventory_item_id_inventory_items_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.waste_logs",
+        "n|sch|public",
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|col|public.waste_logs.inventory_item_id",
+        "n|col|public.inventory_items.id",
+        "e|uniqueness|public.inventory_items.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "waste_logs"
+      ],
+      "writes": [
+        "s|fk|public.waste_logs.waste_logs_household_id_households_id_fkey",
+        "n|fk|public.waste_logs.waste_logs_household_id_households_id_fkey",
+        "e|fk|public.waste_logs.waste_logs_household_id_households_id_fkey",
+        "n|con|public.waste_logs.waste_logs_household_id_households_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.waste_logs",
+        "n|sch|public",
+        "n|tbl|public.households",
+        "n|sch|public",
+        "n|col|public.waste_logs.household_id",
+        "n|col|public.households.id",
+        "e|uniqueness|public.households.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "grocery_purchases",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "household_members",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "households",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "ingredients",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "inventory_items",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "meal_plans",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "profiles",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "recipe_ingredients",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "recipes",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "saved_recipes",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "waste_logs",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "household_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "purchased_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "store_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "total_cost",
+      "type": "numeric(10,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "purchased_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "household_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "role",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'member'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "joined_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "households",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "households",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "households",
+      "name": "created_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "households",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ingredients",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ingredients",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ingredients",
+      "name": "category",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "ingredients",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "household_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "ingredient_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "purchase_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "added_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "quantity",
+      "type": "numeric(10,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "unit",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "location",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "purchase_date",
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "expiration_date",
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "image_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'available'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "household_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "recipe_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "planned_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "planned_for",
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "meal_type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "display_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "avatar_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "recipe_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "ingredient_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "quantity",
+      "type": "numeric(10,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "unit",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "is_optional",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "instructions",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "prep_time_minutes",
+      "type": "numeric",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "image_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "created_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "saved_recipes",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "saved_recipes",
+      "name": "recipe_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "saved_recipes",
+      "name": "saved_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "inventory_item_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "household_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "quantity_wasted",
+      "type": "numeric(10,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "wasted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "grocery_purchases_household_id_households_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "household_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "households",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "grocery_purchases_purchased_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "purchased_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "household_members_household_id_households_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "household_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "households",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "household_members_user_id_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "households",
+      "name": "households_created_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "inventory_items_household_id_households_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "household_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "households",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "inventory_items_ingredient_id_ingredients_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "ingredient_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "ingredients",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "inventory_items_purchase_id_grocery_purchases_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "purchase_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "grocery_purchases",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "inventory_items_added_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "added_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "meal_plans_household_id_households_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "household_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "households",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "meal_plans_recipe_id_recipes_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "recipe_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "recipes",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "meal_plans_planned_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "planned_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "recipe_ingredients_recipe_id_recipes_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "recipe_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "recipes",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "recipe_ingredients_ingredient_id_ingredients_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "ingredient_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "ingredients",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "recipes_created_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "saved_recipes",
+      "name": "saved_recipes_user_id_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "saved_recipes",
+      "name": "saved_recipes_recipe_id_recipes_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "recipe_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "recipes",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "waste_logs_inventory_item_id_inventory_items_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "inventory_item_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "inventory_items",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "waste_logs_household_id_households_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "household_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "households",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "household_members",
+      "name": "household_members_pkey",
+      "columns": [
+        "household_id",
+        "user_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "recipe_ingredients",
+      "name": "recipe_ingredients_pkey",
+      "columns": [
+        "recipe_id",
+        "ingredient_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "saved_recipes",
+      "name": "saved_recipes_pkey",
+      "columns": [
+        "user_id",
+        "recipe_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "grocery_purchases",
+      "name": "grocery_purchases_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "households",
+      "name": "households_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "ingredients",
+      "name": "ingredients_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "inventory_items_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "meal_plans",
+      "name": "meal_plans_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "recipes",
+      "name": "recipes_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "waste_logs",
+      "name": "waste_logs_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    }
+  ]
+}
