@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -142,9 +141,7 @@ export default function InventoryClient() {
       unit: newUnit,
       location: newLocation,
       purchaseDate: newPurchaseDate ? new Date(newPurchaseDate) : null,
-      expirationDate: newExpirationDate
-        ? new Date(newExpirationDate)
-        : null,
+      expirationDate: newExpirationDate ? new Date(newExpirationDate) : null,
     });
   }
 
@@ -169,12 +166,8 @@ export default function InventoryClient() {
       quantity: Number(editQuantity),
       unit: editUnit,
       location: editLocation,
-      purchaseDate: editPurchaseDate
-        ? new Date(editPurchaseDate)
-        : null,
-      expirationDate: editExpirationDate
-        ? new Date(editExpirationDate)
-        : null,
+      purchaseDate: editPurchaseDate ? new Date(editPurchaseDate) : null,
+      expirationDate: editExpirationDate ? new Date(editExpirationDate) : null,
     });
   }
 
@@ -188,9 +181,7 @@ export default function InventoryClient() {
     deleteInventory.mutate({ id });
   }
 
-  function handleMarkWasted(
-    item: (typeof inventoryItems)[number],
-  ) {
+  function handleMarkWasted(item: (typeof inventoryItems)[number]) {
     const confirmed = window.confirm(
       `Are you sure you want to discard all ${Number(item.quantity).toLocaleString()} ${item.unit} of ${item.name}?`,
     );
@@ -209,10 +200,8 @@ export default function InventoryClient() {
     error,
   } = api.inventory.list.useQuery();
 
-  const {
-    data: expiringItems = [],
-    isLoading: isLoadingExpiring,
-  } = api.inventory.getExpiring.useQuery();
+  const { data: expiringItems = [], isLoading: isLoadingExpiring } =
+    api.inventory.getExpiring.useQuery();
 
   const categories = [
     "All",
@@ -230,8 +219,7 @@ export default function InventoryClient() {
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    const matchesCategory =
-      category === "All" || item.category === category;
+    const matchesCategory = category === "All" || item.category === category;
 
     return matchesSearch && matchesCategory;
   });
@@ -325,9 +313,7 @@ export default function InventoryClient() {
           {/* Page heading */}
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="text-sm font-medium text-[#D47D6C]">
-                YOUR KITCHEN
-              </p>
+              <p className="text-sm font-medium text-[#D47D6C]">YOUR KITCHEN</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">
                 My Inventory
               </h2>
@@ -619,9 +605,7 @@ export default function InventoryClient() {
           <section className="mt-8 grid gap-5 sm:grid-cols-3">
             <div className="rounded-2xl border border-[#ECEAE3] bg-white p-5">
               <p className="text-sm text-gray-500">Total items</p>
-              <p className="mt-2 text-2xl font-bold">
-                {inventoryItems.length}
-              </p>
+              <p className="mt-2 text-2xl font-bold">{inventoryItems.length}</p>
             </div>
 
             <div className="rounded-2xl border border-[#ECEAE3] bg-white p-5">
@@ -632,8 +616,7 @@ export default function InventoryClient() {
                   : expiringItems.filter((item) => {
                       const status = getExpirationStatus(item.expirationDate);
                       return (
-                        status === "Expires today" ||
-                        status === "Expiring soon"
+                        status === "Expires today" || status === "Expiring soon"
                       );
                     }).length}
               </p>
@@ -641,9 +624,7 @@ export default function InventoryClient() {
 
             <div className="rounded-2xl border border-[#ECEAE3] bg-white p-5">
               <p className="text-sm text-gray-500">Categories</p>
-              <p className="mt-2 text-2xl font-bold">
-                {categories.length - 1}
-              </p>
+              <p className="mt-2 text-2xl font-bold">{categories.length - 1}</p>
             </div>
           </section>
 
@@ -700,9 +681,7 @@ export default function InventoryClient() {
                         </span>
 
                         <div>
-                          <p className="text-sm font-semibold">
-                            {item.name}
-                          </p>
+                          <p className="text-sm font-semibold">{item.name}</p>
                           <p className="mt-1 text-xs text-gray-400">
                             {Number(item.quantity).toLocaleString()} {item.unit}
                             {" · "}
@@ -874,9 +853,7 @@ export default function InventoryClient() {
 
                               <select
                                 value={wasteReason}
-                                onChange={(e) =>
-                                  setWasteReason(e.target.value)
-                                }
+                                onChange={(e) => setWasteReason(e.target.value)}
                                 className="w-full rounded-lg border border-[#EAE8E1] bg-white px-3 py-2 text-xs outline-none focus:border-[#FD7979]"
                               >
                                 <option value="Expired">Expired</option>

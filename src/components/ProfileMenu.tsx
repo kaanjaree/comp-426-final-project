@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -42,12 +41,8 @@ export default function ProfileMenu() {
       {isOpen && (
         <div className="absolute right-0 z-50 mt-3 w-52 rounded-xl border border-[#ECEAE3] bg-white p-2 shadow-lg">
           <div className="border-b border-[#F0EEE9] px-3 py-3">
-            <p className="text-sm font-semibold text-gray-800">
-              My Account
-            </p>
-            <p className="mt-1 text-xs text-gray-400">
-              FridgeFriend
-            </p>
+            <p className="text-sm font-semibold text-gray-800">My Account</p>
+            <p className="mt-1 text-xs text-gray-400">FridgeFriend</p>
           </div>
 
           <button
