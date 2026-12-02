@@ -27,9 +27,36 @@ export default function RecipesClient() {
     isLoading: isLoadingSaved,
   } = api.recipes.listSaved.useQuery();
 
+  // Get the current user's household
+  const { data: currentHousehold, isLoading: isLoadingHousehold } =
+    api.household.getCurrent.useQuery();
+
+  // Get full details for the selected recipe
+  const {
+    data: recipeDetails,
+    isLoading: isLoadingRecipeDetails,
+    error: recipeDetailsError,
+  } = api.recipes.get.useQuery(
+    {
+      recipeId: selectedRecipeId ?? "",
+      householdId: currentHousehold?.id ?? "",
+    },
+    {
+      enabled: Boolean(selectedRecipeId && currentHousehold?.id),
+    },
+  );
+
   const utils = api.useUtils();
 
+  // Save a recipe
   const saveRecipe = api.recipes.save.useMutation({
+    onSuccess: async () => {
+      await utils.recipes.listSaved.invalidate();
+    },
+  });
+
+  // Remove a recipe from saved recipes
+  const unsaveRecipe = api.recipes.unsave.useMutation({
     onSuccess: async () => {
       await utils.recipes.listSaved.invalidate();
     },
@@ -57,19 +84,17 @@ export default function RecipesClient() {
     (recipe) => recipe.id === selectedRecipeId,
   );
 
-  function getCategoryEmoji(category: string | null) {
-    const emojis: Record<string, string> = {
-      Produce: "🥑",
-      Dairy: "🥛",
-      Meat: "🍗",
-      Beverages: "🍊",
-      Bakery: "🍞",
-      Frozen: "🧊",
-      Pantry: "🥫",
-    };
+  // Toggle whether a recipe is saved
+  const toggleSaved = (recipeId: string) => {
+    if (savedIds.has(recipeId)) {
+      unsaveRecipe.mutate({ recipeId });
+    } else {
+      saveRecipe.mutate({ recipeId });
+    }
+  };
 
-    return emojis[category ?? ""] ?? "🥬";
-  }
+  const isSavingOrUnsaving =
+    saveRecipe.isPending || unsaveRecipe.isPending;
 
   return (
     <main className="min-h-screen bg-[#FAF9F6] text-[#292D29]">
@@ -166,23 +191,22 @@ export default function RecipesClient() {
                       FRIDGEFRIEND RECIPE
                     </p>
                     <h2 className="mt-2 text-3xl font-bold tracking-tight">
-                      {selectedRecipe.title}
+                      {recipeDetails?.title ?? selectedRecipe.title}
                     </h2>
                     <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-500">
                       {selectedRecipe.description}
                     </p>
                     <p className="mt-4 text-sm text-gray-400">
-                      ⏱ {selectedRecipe.prepTimeMinutes} minutes
+                      ⏱{" "}
+                      {recipeDetails?.prepTimeMinutes ??
+                        selectedRecipe.prepTimeMinutes}{" "}
+                      minutes
                     </p>
                   </div>
 
                   <button
-                    onClick={() =>
-                      saveRecipe.mutate({ recipeId: selectedRecipe.id })
-                    }
-                    disabled={
-                      savedIds.has(selectedRecipe.id) || saveRecipe.isPending
-                    }
+                    onClick={() => toggleSaved(selectedRecipe.id)}
+                    disabled={isSavingOrUnsaving}
                     className={`rounded-xl px-5 py-3 text-sm font-semibold ${
                       savedIds.has(selectedRecipe.id)
                         ? "bg-[#F3F6EE] text-[#637B59]"
@@ -190,63 +214,89 @@ export default function RecipesClient() {
                     }`}
                   >
                     {savedIds.has(selectedRecipe.id)
-                      ? "✓ Saved"
+                      ? "✓ Saved · Remove"
                       : "♡ Save recipe"}
                   </button>
                 </div>
 
-                <div className="mt-10 grid gap-10 md:grid-cols-2">
-                  {/* Ingredients */}
-                  <div>
-                    <h3 className="text-lg font-bold">Ingredients</h3>
-                    <p className="mt-1 text-sm text-gray-400">
-                      Everything you'll need
-                    </p>
+                {isLoadingHousehold || isLoadingRecipeDetails ? (
+                  <div className="mt-10 rounded-xl bg-[#FAF9F6] p-8 text-center text-sm text-gray-400">
+                    Loading recipe details and checking your inventory...
+                  </div>
+                ) : !currentHousehold ? (
+                  <div className="mt-10 rounded-xl bg-[#FAF9F6] p-8 text-center text-sm text-gray-500">
+                    You need to belong to a household to check ingredient
+                    availability.
+                  </div>
+                ) : recipeDetailsError ? (
+                  <div className="mt-10 rounded-xl bg-[#FAF9F6] p-8 text-center text-sm text-red-500">
+                    Unable to load recipe details. Please try again.
+                  </div>
+                ) : recipeDetails ? (
+                  <div className="mt-10 grid gap-10 md:grid-cols-2">
+                    {/* Ingredients */}
+                    <div>
+                      <h3 className="text-lg font-bold">Ingredients</h3>
+                      <p className="mt-1 text-sm text-gray-400">
+                        See what you have and what you still need
+                      </p>
 
-                    <div className="mt-5 space-y-3">
-                      {selectedRecipe.ingredients.map((ingredient) => (
-                        <div
-                          key={ingredient.ingredientId}
-                          className="flex items-center justify-between rounded-xl bg-[#FAF9F6] p-4"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="text-xl">
-                              {getCategoryEmoji(ingredient.category)}
-                            </span>
-                            <div>
-                              <p className="text-sm font-semibold">
-                                {ingredient.ingredientName}
-                              </p>
-                              {ingredient.isOptional && (
-                                <p className="text-xs text-gray-400">
-                                  Optional
+                      <div className="mt-5 space-y-3">
+                        {recipeDetails.ingredients.map((ingredient, index) => (
+                          <div
+                            key={`${ingredient.name}-${index}`}
+                            className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF9F6] p-4"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="text-xl">🥬</span>
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold">
+                                  {ingredient.name}
                                 </p>
-                              )}
+                                {ingredient.isOptional && (
+                                  <p className="text-xs text-gray-400">
+                                    Optional
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 flex-col items-end gap-1">
+                              <span className="text-sm text-gray-500">
+                                {Number(ingredient.quantity)} {ingredient.unit}
+                              </span>
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                  ingredient.inInventory
+                                    ? "bg-[#E8F1E3] text-[#536F49]"
+                                    : "bg-[#FCEBEC] text-[#C45F5F]"
+                                }`}
+                              >
+                                {ingredient.inInventory
+                                  ? "✓ In inventory"
+                                  : "Missing"}
+                              </span>
                             </div>
                           </div>
-
-                          <span className="text-sm text-gray-500">
-                            {Number(ingredient.quantity)} {ingredient.unit}
-                          </span>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Instructions */}
-                  <div>
-                    <h3 className="text-lg font-bold">Instructions</h3>
-                    <p className="mt-1 text-sm text-gray-400">
-                      Follow these steps to prepare your meal
-                    </p>
-
-                    <div className="mt-5 rounded-xl bg-[#F3F6EE] p-6">
-                      <p className="whitespace-pre-line text-sm leading-7 text-[#53634B]">
-                        {selectedRecipe.instructions}
+                    {/* Instructions */}
+                    <div>
+                      <h3 className="text-lg font-bold">Instructions</h3>
+                      <p className="mt-1 text-sm text-gray-400">
+                        Follow these steps to prepare your meal
                       </p>
+
+                      <div className="mt-5 rounded-xl bg-[#F3F6EE] p-6">
+                        <p className="whitespace-pre-line text-sm leading-7 text-[#53634B]">
+                          {recipeDetails.instructions}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : null}
               </section>
             </>
           ) : (
@@ -364,12 +414,10 @@ export default function RecipesClient() {
                           </div>
 
                           <button
-                            onClick={() =>
-                              saveRecipe.mutate({ recipeId: recipe.id })
-                            }
-                            disabled={isSaved || saveRecipe.isPending}
+                            onClick={() => toggleSaved(recipe.id)}
+                            disabled={isSavingOrUnsaving}
                             aria-label={
-                              isSaved ? "Recipe saved" : "Save recipe"
+                              isSaved ? "Unsave recipe" : "Save recipe"
                             }
                             className={`rounded-full px-3 py-2 text-lg transition ${
                               isSaved
@@ -448,17 +496,15 @@ export default function RecipesClient() {
                           </button>
 
                           <button
-                            onClick={() =>
-                              saveRecipe.mutate({ recipeId: recipe.id })
-                            }
-                            disabled={isSaved || saveRecipe.isPending}
+                            onClick={() => toggleSaved(recipe.id)}
+                            disabled={isSavingOrUnsaving}
                             className={`w-full rounded-xl px-4 py-3 text-sm font-semibold transition ${
                               isSaved
-                                ? "bg-[#F3F6EE] text-[#637B59]"
+                                ? "bg-[#F3F6EE] text-[#637B59] hover:bg-[#FCEBEC] hover:text-[#C45F5F]"
                                 : "bg-[#FD7979] text-white hover:bg-[#EB6868]"
                             }`}
                           >
-                            {isSaved ? "✓ Saved to favorites" : "♡ Save recipe"}
+                            {isSaved ? "✓ Saved · Remove" : "♡ Save recipe"}
                           </button>
                         </div>
                       </article>

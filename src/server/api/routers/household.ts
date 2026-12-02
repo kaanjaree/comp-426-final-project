@@ -2,8 +2,10 @@
 import { db } from "@/db";
 import { households, householdMembers } from "@/db/schema";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { eq } from "drizzle-orm";
 
 export const householdApiRouter = createTRPCRouter({
+  // Create a household for the current user
   create: protectedProcedure.mutation(async ({ ctx }) => {
     const [household] = await db
       .insert(households)
@@ -24,5 +26,24 @@ export const householdApiRouter = createTRPCRouter({
     });
 
     return household;
+  }),
+
+  // Get the current user's household
+  getCurrent: protectedProcedure.query(async ({ ctx }) => {
+    const [membership] = await db
+      .select({
+        id: households.id,
+        name: households.name,
+        role: householdMembers.role,
+      })
+      .from(householdMembers)
+      .innerJoin(
+        households,
+        eq(householdMembers.householdId, households.id),
+      )
+      .where(eq(householdMembers.userId, ctx.subject.id))
+      .limit(1);
+
+    return membership ?? null;
   }),
 });
