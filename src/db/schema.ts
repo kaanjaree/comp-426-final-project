@@ -1,12 +1,12 @@
 
 import {
-  pgTable,
-  uuid,
-  text,
-  timestamp,
-  numeric,
-  boolean,
-  primaryKey,
+    pgTable,
+    uuid,
+    text,
+    timestamp,
+    numeric,
+    boolean,
+    primaryKey,
 } from "drizzle-orm/pg-core";
 
 // ==========================================
@@ -16,10 +16,11 @@ import {
 // ==========================================
 
 export const profiles = pgTable("profiles", {
-  id: uuid("id").primaryKey(),
-  displayName: text("display_name").notNull(),
-  avatarUrl: text("avatar_url"),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    id: uuid("id").primaryKey(),
+    email: text("email").notNull().unique(),
+    displayName: text("display_name").notNull(),
+    avatarUrl: text("avatar_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -30,12 +31,12 @@ export const profiles = pgTable("profiles", {
 // ==========================================
 
 export const households = pgTable("households", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  name: text("name").notNull(),
-  createdBy: uuid("created_by")
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    createdBy: uuid("created_by")
     .notNull()
     .references(() => profiles.id),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -46,22 +47,22 @@ export const households = pgTable("households", {
 // ==========================================
 
 export const householdMembers = pgTable(
-  "household_members",
-  {
-    householdId: uuid("household_id")
-      .notNull()
-      .references(() => households.id),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => profiles.id),
-    role: text("role").notNull().default("member"),
-    joinedAt: timestamp("joined_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.householdId, table.userId] }),
-  ]
+    "household_members",
+    {
+        householdId: uuid("household_id")
+        .notNull()
+        .references(() => households.id),
+        userId: uuid("user_id")
+        .notNull()
+        .references(() => profiles.id),
+        role: text("role").notNull().default("member"),
+        joinedAt: timestamp("joined_at", { withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    },
+    (table) => [
+        primaryKey({ columns: [table.householdId, table.userId] }),
+    ]
 );
 
 // ==========================================
@@ -70,10 +71,10 @@ export const householdMembers = pgTable(
 // ==========================================
 
 export const ingredients = pgTable("ingredients", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  name: text("name").notNull(),
-  category: text("category").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    category: text("category").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -84,19 +85,19 @@ export const ingredients = pgTable("ingredients", {
 // ==========================================
 
 export const groceryPurchases = pgTable("grocery_purchases", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  householdId: uuid("household_id")
+    id: uuid("id").defaultRandom().primaryKey(),
+    householdId: uuid("household_id")
     .notNull()
     .references(() => households.id),
-  purchasedBy: uuid("purchased_by")
+    purchasedBy: uuid("purchased_by")
     .notNull()
     .references(() => profiles.id),
-  storeName: text("store_name"),
-  totalCost: numeric("total_cost", {
-    precision: 10,
-    scale: 2,
-  }).notNull(),
-  purchasedAt: timestamp("purchased_at", { withTimezone: true })
+    storeName: text("store_name"),
+    totalCost: numeric("total_cost", {
+        precision: 10,
+        scale: 2,
+    }).notNull(),
+    purchasedAt: timestamp("purchased_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -107,33 +108,33 @@ export const groceryPurchases = pgTable("grocery_purchases", {
 // ==========================================
 
 export const inventoryItems = pgTable("inventory_items", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  householdId: uuid("household_id")
+    id: uuid("id").defaultRandom().primaryKey(),
+    householdId: uuid("household_id")
     .notNull()
     .references(() => households.id),
-  ingredientId: uuid("ingredient_id")
+    ingredientId: uuid("ingredient_id")
     .notNull()
     .references(() => ingredients.id),
-  purchaseId: uuid("purchase_id").references(
-    () => groceryPurchases.id
-  ),
-  addedBy: uuid("added_by")
+    purchaseId: uuid("purchase_id").references(
+        () => groceryPurchases.id
+    ),
+    addedBy: uuid("added_by")
     .notNull()
     .references(() => profiles.id),
-  quantity: numeric("quantity", {
-    precision: 10,
-    scale: 2,
-  }).notNull(),
-  unit: text("unit").notNull(),
-  location: text("location").notNull(),
-  purchaseDate: timestamp("purchase_date", { mode: "date" }),
-  expirationDate: timestamp("expiration_date", { mode: "date" }),
-  imageUrl: text("image_url"),
-  status: text("status").notNull().default("available"),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    quantity: numeric("quantity", {
+        precision: 10,
+        scale: 2,
+    }).notNull(),
+    unit: text("unit").notNull(),
+    location: text("location").notNull(),
+    purchaseDate: timestamp("purchase_date", { mode: "date" }),
+    expirationDate: timestamp("expiration_date", { mode: "date" }),
+    imageUrl: text("image_url"),
+    status: text("status").notNull().default("available"),
+    createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
+    updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -144,19 +145,19 @@ export const inventoryItems = pgTable("inventory_items", {
 // ==========================================
 
 export const wasteLogs = pgTable("waste_logs", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  inventoryItemId: uuid("inventory_item_id")
+    id: uuid("id").defaultRandom().primaryKey(),
+    inventoryItemId: uuid("inventory_item_id")
     .notNull()
     .references(() => inventoryItems.id),
-  householdId: uuid("household_id")
+    householdId: uuid("household_id")
     .notNull()
     .references(() => households.id),
-  quantityWasted: numeric("quantity_wasted", {
-    precision: 10,
-    scale: 2,
-  }).notNull(),
-  reason: text("reason").notNull(),
-  wastedAt: timestamp("wasted_at", { withTimezone: true })
+    quantityWasted: numeric("quantity_wasted", {
+        precision: 10,
+        scale: 2,
+    }).notNull(),
+    reason: text("reason").notNull(),
+    wastedAt: timestamp("wasted_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -167,14 +168,14 @@ export const wasteLogs = pgTable("waste_logs", {
 // ==========================================
 
 export const recipes = pgTable("recipes", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  title: text("title").notNull(),
-  description: text("description"),
-  instructions: text("instructions").notNull(),
-  prepTimeMinutes: numeric("prep_time_minutes").notNull(),
-  imageUrl: text("image_url"),
-  createdBy: uuid("created_by").references(() => profiles.id),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    id: uuid("id").defaultRandom().primaryKey(),
+    title: text("title").notNull(),
+    description: text("description"),
+    instructions: text("instructions").notNull(),
+    prepTimeMinutes: numeric("prep_time_minutes").notNull(),
+    imageUrl: text("image_url"),
+    createdBy: uuid("created_by").references(() => profiles.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
@@ -185,24 +186,24 @@ export const recipes = pgTable("recipes", {
 // ==========================================
 
 export const recipeIngredients = pgTable(
-  "recipe_ingredients",
-  {
-    recipeId: uuid("recipe_id")
-      .notNull()
-      .references(() => recipes.id),
-    ingredientId: uuid("ingredient_id")
-      .notNull()
-      .references(() => ingredients.id),
-    quantity: numeric("quantity", {
-      precision: 10,
-      scale: 2,
-    }).notNull(),
-    unit: text("unit").notNull(),
-    isOptional: boolean("is_optional").notNull().default(false),
-  },
-  (table) => [
-    primaryKey({ columns: [table.recipeId, table.ingredientId] }),
-  ]
+    "recipe_ingredients",
+    {
+        recipeId: uuid("recipe_id")
+        .notNull()
+        .references(() => recipes.id),
+        ingredientId: uuid("ingredient_id")
+        .notNull()
+        .references(() => ingredients.id),
+        quantity: numeric("quantity", {
+            precision: 10,
+            scale: 2,
+        }).notNull(),
+        unit: text("unit").notNull(),
+        isOptional: boolean("is_optional").notNull().default(false),
+    },
+    (table) => [
+        primaryKey({ columns: [table.recipeId, table.ingredientId] }),
+    ]
 );
 
 // ==========================================
@@ -212,21 +213,21 @@ export const recipeIngredients = pgTable(
 // ==========================================
 
 export const savedRecipes = pgTable(
-  "saved_recipes",
-  {
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => profiles.id),
-    recipeId: uuid("recipe_id")
-      .notNull()
-      .references(() => recipes.id),
-    savedAt: timestamp("saved_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.userId, table.recipeId] }),
-  ]
+    "saved_recipes",
+    {
+        userId: uuid("user_id")
+        .notNull()
+        .references(() => profiles.id),
+        recipeId: uuid("recipe_id")
+        .notNull()
+        .references(() => recipes.id),
+        savedAt: timestamp("saved_at", { withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    },
+    (table) => [
+        primaryKey({ columns: [table.userId, table.recipeId] }),
+    ]
 );
 
 // ==========================================
@@ -235,19 +236,19 @@ export const savedRecipes = pgTable(
 // ==========================================
 
 export const mealPlans = pgTable("meal_plans", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  householdId: uuid("household_id")
+    id: uuid("id").defaultRandom().primaryKey(),
+    householdId: uuid("household_id")
     .notNull()
     .references(() => households.id),
-  recipeId: uuid("recipe_id")
+    recipeId: uuid("recipe_id")
     .notNull()
     .references(() => recipes.id),
-  plannedBy: uuid("planned_by")
+    plannedBy: uuid("planned_by")
     .notNull()
     .references(() => profiles.id),
-  plannedFor: timestamp("planned_for", { mode: "date" }).notNull(),
-  mealType: text("meal_type").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    plannedFor: timestamp("planned_for", { mode: "date" }).notNull(),
+    mealType: text("meal_type").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });

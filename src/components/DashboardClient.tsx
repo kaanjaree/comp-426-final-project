@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useState } from "react";
 import ProfileMenu from "@/components/ProfileMenu";
 import { api } from "@/utils/trpc/api";
 
@@ -52,6 +52,86 @@ function getStatusStyle(status: string) {
 }
 
 export default function DashboardClient() {
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [foundUser, setFoundUser] = useState<{
+    id: string;
+    displayName: string;
+  } | null>(null);
+  const [inviteMessage, setInviteMessage] = useState("");
+  const [inviteError, setInviteError] = useState("");
+
+  const utils = api.useUtils();
+
+  const { data: household } = api.household.getCurrent.useQuery();
+
+  const {
+    data: householdMembers = [],
+    isLoading: membersLoading,
+    error: membersError,
+  } = api.household.listMembers.useQuery();
+
+  const findUser = api.profiles.findByEmail.useQuery(
+    { email: inviteEmail },
+    {
+      enabled: false,
+      retry: false,
+    },
+  );
+
+  const addMember = api.household.addMember.useMutation({
+    onSuccess: async () => {
+      setInviteMessage(
+        `${foundUser?.displayName ?? "User"} was added to your household!`,
+      );
+      setInviteError("");
+      setInviteEmail("");
+      setFoundUser(null);
+
+      await utils.household.listMembers.invalidate();
+    },
+    onError: (error) => {
+      setInviteError(error.message);
+      setInviteMessage("");
+    },
+  });
+
+  const handleFindUser = async () => {
+    setFoundUser(null);
+    setInviteMessage("");
+    setInviteError("");
+
+    if (!inviteEmail.trim()) {
+      setInviteError("Please enter an email address.");
+      return;
+    }
+
+    const result = await findUser.refetch();
+
+    if (result.error) {
+      setInviteError(result.error.message);
+      return;
+    }
+
+    if (!result.data?.user) {
+      setInviteError("No registered user was found with that email.");
+      return;
+    }
+
+    setFoundUser(result.data.user);
+  };
+
+  const handleAddMember = () => {
+    if (!household?.id || !foundUser) return;
+
+    setInviteError("");
+    setInviteMessage("");
+
+    addMember.mutate({
+      householdId: household.id,
+      userId: foundUser.id,
+    });
+  };
+
   const {
     data: inventoryItems = [],
     isLoading: isLoadingInventory,
@@ -180,9 +260,9 @@ export default function DashboardClient() {
                 Good morning! 👋
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500">
-                Here's what's happening in your kitchen. Stay organized,
-                use ingredients before they expire, and find something
-                delicious to make.
+                Here's what's happening in your kitchen. Stay organized, use
+                ingredients before they expire, and find something delicious to
+                make.
               </p>
             </div>
 
@@ -253,7 +333,7 @@ export default function DashboardClient() {
                   ? "..."
                   : foodWasteError
                     ? "—"
-                    : foodWasteData?.totalEntries ?? 0}
+                    : (foodWasteData?.totalEntries ?? 0)}
               </p>
               <p className="mt-2 text-xs text-[#6E9870]">
                 {isLoadingFoodWaste
@@ -266,6 +346,178 @@ export default function DashboardClient() {
               </p>
             </div>
           </section>
+
+          {/* Household members and invitation */}
+          {household?.role === "owner" && (
+            <section className="mt-8 rounded-2xl border border-[#ECEAE3] bg-white p-6 md:p-8">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-medium text-[#D47D6C]">
+                    SHARE YOUR KITCHEN
+                  </p>
+                  <h3 className="mt-1 text-xl font-bold">Household Members</h3>
+                  <p className="mt-1 text-sm text-gray-400">
+                    Manage the people who share your kitchen.
+                  </p>
+                </div>
+                <span className="w-fit rounded-full bg-[#F0F3EA] px-3 py-1.5 text-xs font-semibold text-[#53634B]">
+                  Owner
+                </span>
+              </div>
+
+              {/* Current members */}
+              <div className="mt-6">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-semibold text-gray-700">
+                    Current members
+                  </h4>
+                  <span className="rounded-full bg-[#FAF9F6] px-3 py-1 text-xs text-gray-500">
+                    {householdMembers.length}{" "}
+                    {householdMembers.length === 1 ? "member" : "members"}
+                  </span>
+                </div>
+
+                {membersLoading ? (
+                  <p className="mt-4 text-sm text-gray-400">
+                    Loading household members...
+                  </p>
+                ) : membersError ? (
+                  <p className="mt-4 rounded-xl bg-[#FCE9E7] p-3 text-sm text-[#C76E64]">
+                    Unable to load household members.
+                  </p>
+                ) : householdMembers.length === 0 ? (
+                  <p className="mt-4 rounded-xl bg-[#FAF9F6] p-4 text-sm text-gray-500">
+                    No household members found.
+                  </p>
+                ) : (
+                  <div className="mt-4 divide-y divide-[#F0EEE9] rounded-xl border border-[#F0EEE9]">
+                    {householdMembers.map((member) => (
+                      <div
+                        key={member.id}
+                        className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FCEBEC] font-semibold text-[#D47D6C]">
+                            {member.displayName.charAt(0).toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-gray-800">
+                              {member.displayName}
+                            </p>
+                            <p className="truncate text-xs text-gray-400">
+                              {member.email}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 sm:justify-end">
+                          <span
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                              member.role === "owner"
+                                ? "bg-[#F0F3EA] text-[#53634B]"
+                                : "bg-[#FFF4E5] text-[#B77A37]"
+                            }`}
+                          >
+                            {member.role === "owner" ? "Owner" : "Member"}
+                          </span>
+                          <span className="text-xs text-gray-400">
+                            Joined{" "}
+                            {new Date(member.joinedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Invite a member */}
+              <div className="mt-8 border-t border-[#F0EEE9] pt-6">
+                <h4 className="text-sm font-semibold text-gray-700">
+                  Add a household member
+                </h4>
+                <p className="mt-1 text-sm text-gray-400">
+                  Add another registered FridgeFriend user to your household.
+                </p>
+
+                <div className="mt-5 max-w-2xl">
+                  <label
+                    htmlFor="invite-email"
+                    className="mb-2 block text-sm font-semibold text-gray-700"
+                  >
+                    User's email address
+                  </label>
+
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <input
+                      id="invite-email"
+                      type="email"
+                      value={inviteEmail}
+                      onChange={(event) => {
+                        setInviteEmail(event.target.value);
+                        setFoundUser(null);
+                        setInviteMessage("");
+                        setInviteError("");
+                      }}
+                      placeholder="Enter their FridgeFriend email"
+                      className="min-w-0 flex-1 rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] px-4 py-3 text-sm outline-none transition focus:border-[#FD7979] focus:ring-2 focus:ring-[#FD7979]/20"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={handleFindUser}
+                      disabled={findUser.isFetching || !inviteEmail.trim()}
+                      className="rounded-xl bg-[#FD7979] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#EB6868] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {findUser.isFetching ? "Searching..." : "Find user"}
+                    </button>
+                  </div>
+
+                  {foundUser && (
+                    <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#DCE8D6] bg-[#F3F6EE] p-4 sm:flex-row sm:items-center">
+                      <div>
+                        <p className="text-sm font-semibold text-[#53634B]">
+                          User found!
+                        </p>
+                        <p className="mt-1 text-sm text-gray-700">
+                          {foundUser.displayName}
+                        </p>
+                        <p className="mt-1 text-xs text-gray-400">
+                          Ready to add to your household
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleAddMember}
+                        disabled={addMember.isPending}
+                        className="rounded-xl bg-[#637B59] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#506848] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {addMember.isPending ? "Adding..." : "Add member"}
+                      </button>
+                    </div>
+                  )}
+
+                  {inviteMessage && (
+                    <p className="mt-4 rounded-xl bg-[#F0F3EA] p-3 text-sm font-medium text-[#53634B]">
+                      ✓ {inviteMessage}
+                    </p>
+                  )}
+
+                  {inviteError && (
+                    <p className="mt-4 rounded-xl bg-[#FCE9E7] p-3 text-sm text-[#C76E64]">
+                      {inviteError}
+                    </p>
+                  )}
+
+                  <p className="mt-4 text-xs leading-5 text-gray-400">
+                    Only existing FridgeFriend users can be added. The person
+                    you add will become a member of your household.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Main dashboard sections */}
           <section className="mt-8 grid gap-6 xl:grid-cols-5">
@@ -320,9 +572,7 @@ export default function DashboardClient() {
                           </div>
 
                           <div>
-                            <p className="text-sm font-semibold">
-                              {item.name}
-                            </p>
+                            <p className="text-sm font-semibold">{item.name}</p>
                             <p className="mt-1 text-xs text-gray-400">
                               {item.category ?? "Uncategorized"} ·{" "}
                               {Number(item.quantity).toLocaleString()}{" "}
