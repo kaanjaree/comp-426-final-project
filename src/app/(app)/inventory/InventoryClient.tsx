@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import CategoryIcon from "@/components/CategoryIcon";
 import FormCard, { FormField, inputClassName } from "@/components/FormCard";
@@ -350,20 +350,6 @@ export default function InventoryClient() {
         </FormCard>
       )}
 
-      {editingId && (
-        <FormCard
-          title="Edit grocery"
-          onSubmit={handleUpdateGrocery}
-          onCancel={() => setEditingId(null)}
-          submitLabel="Save changes"
-          pendingLabel="Saving..."
-          pending={updateInventory.isPending}
-          error={updateInventory.error?.message}
-        >
-          <GroceryDetailFields values={editItem} onChange={setEditItem} />
-        </FormCard>
-      )}
-
       <section className="mt-8 grid gap-5 sm:grid-cols-3">
         <div className="rounded-2xl border border-cream-400 bg-white p-5">
           <p className="text-sm text-gray-500">Total items</p>
@@ -516,118 +502,146 @@ export default function InventoryClient() {
                 const status = getExpirationStatus(item.expirationDate);
 
                 return (
-                  <tr
-                    key={item.id}
-                    className="border-b border-cream-150 last:border-0"
-                  >
-                    <td className="py-4">
-                      <div className="flex items-center gap-3">
-                        <CategoryIcon category={item.category} />
-                        <div>
-                          <p className="text-sm font-semibold">{item.name}</p>
-                          <p className="mt-1 text-xs text-gray-400">
-                            {item.category ?? "Uncategorized"}
-                          </p>
+                  <Fragment key={item.id}>
+                    <tr className="border-b border-cream-150 last:border-0">
+                      <td className="py-4">
+                        <div className="flex items-center gap-3">
+                          <CategoryIcon category={item.category} />
+                          <div>
+                            <p className="text-sm font-semibold">{item.name}</p>
+                            <p className="mt-1 text-xs text-gray-400">
+                              {item.category ?? "Uncategorized"}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="py-4 text-sm text-gray-600">
-                      {formatQuantity(item.quantity, item.unit)}
-                    </td>
+                      <td className="py-4 text-sm text-gray-600">
+                        {formatQuantity(item.quantity, item.unit)}
+                      </td>
 
-                    <td className="py-4 text-sm text-gray-600">
-                      {item.location ?? "Not specified"}
-                    </td>
+                      <td className="py-4 text-sm text-gray-600">
+                        {item.location ?? "Not specified"}
+                      </td>
 
-                    <td className="py-4 text-sm text-gray-600">
-                      {formatExpirationDate(item.expirationDate)}
-                    </td>
+                      <td className="py-4 text-sm text-gray-600">
+                        {formatExpirationDate(item.expirationDate)}
+                      </td>
 
-                    <td className="py-4">
-                      <span
-                        className={`inline-block rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                          status === "Fresh"
-                            ? "bg-leaf-50 text-leaf-600"
-                            : status === "Expires today" || status === "Expired"
-                              ? "bg-coral-150 text-coral-800"
-                              : "bg-honey-50 text-honey-600"
-                        }`}
-                      >
-                        {status}
-                      </span>
-                    </td>
-
-                    <td className="py-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => startEditing(item)}
-                          className="rounded-lg border border-cream-500 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-coral-500 hover:text-coral-650"
+                      <td className="py-4">
+                        <span
+                          className={`inline-block rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                            status === "Fresh"
+                              ? "bg-leaf-50 text-leaf-600"
+                              : status === "Expires today" ||
+                                  status === "Expired"
+                                ? "bg-coral-150 text-coral-800"
+                                : "bg-honey-50 text-honey-600"
+                          }`}
                         >
-                          Edit
-                        </button>
+                          {status}
+                        </span>
+                      </td>
 
-                        <button
-                          onClick={() => {
-                            setWastingId(
-                              wastingId === item.id ? null : item.id,
-                            );
-                            setWasteReason("Expired");
-                            setEditingId(null);
-                          }}
-                          className="rounded-lg border border-honey-200 px-3 py-2 text-xs font-semibold text-honey-700 transition hover:bg-honey-50"
-                        >
-                          {wastingId === item.id ? "Cancel" : "Waste"}
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            handleDeleteGrocery(item.id, item.name)
-                          }
-                          disabled={deleteInventory.isPending}
-                          className="rounded-lg border border-red-100 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {deleteInventory.isPending ? "Deleting..." : "Delete"}
-                        </button>
-                      </div>
-
-                      {wastingId === item.id && (
-                        <div className="mt-3 min-w-48 rounded-xl border border-cream-500 bg-cream-50 p-3">
-                          <label className="mb-2 block text-xs font-semibold text-gray-600">
-                            Why are you discarding this?
-                          </label>
-
-                          <select
-                            value={wasteReason}
-                            onChange={(e) => setWasteReason(e.target.value)}
-                            className="w-full rounded-lg border border-cream-500 bg-white px-3 py-2 text-xs outline-none focus:border-coral-500"
-                          >
-                            {WASTE_REASONS.map((reason) => (
-                              <option key={reason} value={reason}>
-                                {reason}
-                              </option>
-                            ))}
-                          </select>
-
+                      <td className="py-4">
+                        <div className="flex items-center gap-2">
                           <button
-                            onClick={() => handleMarkWasted(item)}
-                            disabled={markWasted.isPending}
-                            className="mt-3 w-full rounded-lg bg-coral-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-coral-600 disabled:cursor-not-allowed disabled:opacity-60"
+                            onClick={() =>
+                              editingId === item.id
+                                ? setEditingId(null)
+                                : startEditing(item)
+                            }
+                            className="rounded-lg border border-cream-500 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-coral-500 hover:text-coral-650"
                           >
-                            {markWasted.isPending
-                              ? "Recording..."
-                              : "Confirm waste"}
+                            {editingId === item.id ? "Cancel" : "Edit"}
                           </button>
 
-                          {markWasted.error && (
-                            <p className="mt-2 text-xs text-red-600">
-                              {markWasted.error.message}
-                            </p>
-                          )}
+                          <button
+                            onClick={() => {
+                              setWastingId(
+                                wastingId === item.id ? null : item.id,
+                              );
+                              setWasteReason("Expired");
+                              setEditingId(null);
+                            }}
+                            className="rounded-lg border border-honey-200 px-3 py-2 text-xs font-semibold text-honey-700 transition hover:bg-honey-50"
+                          >
+                            {wastingId === item.id ? "Cancel" : "Waste"}
+                          </button>
+
+                          <button
+                            onClick={() =>
+                              handleDeleteGrocery(item.id, item.name)
+                            }
+                            disabled={deleteInventory.isPending}
+                            className="rounded-lg border border-red-100 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {deleteInventory.isPending
+                              ? "Deleting..."
+                              : "Delete"}
+                          </button>
                         </div>
-                      )}
-                    </td>
-                  </tr>
+
+                        {wastingId === item.id && (
+                          <div className="mt-3 min-w-48 rounded-xl border border-cream-500 bg-cream-50 p-3">
+                            <label className="mb-2 block text-xs font-semibold text-gray-600">
+                              Why are you discarding this?
+                            </label>
+
+                            <select
+                              value={wasteReason}
+                              onChange={(e) => setWasteReason(e.target.value)}
+                              className="w-full rounded-lg border border-cream-500 bg-white px-3 py-2 text-xs outline-none focus:border-coral-500"
+                            >
+                              {WASTE_REASONS.map((reason) => (
+                                <option key={reason} value={reason}>
+                                  {reason}
+                                </option>
+                              ))}
+                            </select>
+
+                            <button
+                              onClick={() => handleMarkWasted(item)}
+                              disabled={markWasted.isPending}
+                              className="mt-3 w-full rounded-lg bg-coral-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-coral-600 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {markWasted.isPending
+                                ? "Recording..."
+                                : "Confirm waste"}
+                            </button>
+
+                            {markWasted.error && (
+                              <p className="mt-2 text-xs text-red-600">
+                                {markWasted.error.message}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+
+                    {editingId === item.id && (
+                      <tr className="border-b border-cream-150 last:border-0">
+                        <td colSpan={6} className="pb-4">
+                          <FormCard
+                            className=""
+                            title={`Edit ${item.name}`}
+                            onSubmit={handleUpdateGrocery}
+                            onCancel={() => setEditingId(null)}
+                            submitLabel="Save changes"
+                            pendingLabel="Saving..."
+                            pending={updateInventory.isPending}
+                            error={updateInventory.error?.message}
+                          >
+                            <GroceryDetailFields
+                              values={editItem}
+                              onChange={setEditItem}
+                            />
+                          </FormCard>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>

@@ -26,6 +26,7 @@ type FormCardProps = {
   pendingLabel: string;
   pending: boolean;
   error?: string;
+  className?: string;
   children: React.ReactNode;
 };
 
@@ -37,10 +38,13 @@ export default function FormCard({
   pendingLabel,
   pending,
   error,
+  className = "mt-8",
   children,
 }: FormCardProps) {
   return (
-    <section className="mt-8 rounded-2xl border border-cream-400 bg-white p-6">
+    <section
+      className={`rounded-2xl border border-cream-400 bg-white p-6 ${className}`}
+    >
       <h3 className="text-lg font-bold">{title}</h3>
 
       <form
