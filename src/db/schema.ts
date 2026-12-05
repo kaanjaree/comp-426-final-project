@@ -1,4 +1,3 @@
-
 import {
     pgTable,
     uuid,
@@ -7,13 +6,9 @@ import {
     numeric,
     boolean,
     primaryKey,
+    date,
+    integer,
 } from "drizzle-orm/pg-core";
-
-// ==========================================
-// TABLE 1: profiles
-// Stores additional information about users.
-// ID matches Supabase Auth auth.users.id.
-// ==========================================
 
 export const profiles = pgTable("profiles", {
     id: uuid("id").primaryKey(),
@@ -25,11 +20,6 @@ export const profiles = pgTable("profiles", {
     .notNull(),
 });
 
-// ==========================================
-// TABLE 2: households
-// Stores households created by users.
-// ==========================================
-
 export const households = pgTable("households", {
     id: uuid("id").defaultRandom().primaryKey(),
     name: text("name").notNull(),
@@ -40,11 +30,6 @@ export const households = pgTable("households", {
     .defaultNow()
     .notNull(),
 });
-
-// ==========================================
-// TABLE 3: household_members
-// Connects users to households (many-to-many).
-// ==========================================
 
 export const householdMembers = pgTable(
     "household_members",
@@ -65,11 +50,6 @@ export const householdMembers = pgTable(
     ]
 );
 
-// ==========================================
-// TABLE 4: ingredients
-// Stores standardized ingredient information.
-// ==========================================
-
 export const ingredients = pgTable("ingredients", {
     id: uuid("id").defaultRandom().primaryKey(),
     name: text("name").notNull(),
@@ -78,11 +58,6 @@ export const ingredients = pgTable("ingredients", {
     .defaultNow()
     .notNull(),
 });
-
-// ==========================================
-// TABLE 5: grocery_purchases
-// Records purchases for spending analytics.
-// ==========================================
 
 export const groceryPurchases = pgTable("grocery_purchases", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -101,11 +76,6 @@ export const groceryPurchases = pgTable("grocery_purchases", {
     .defaultNow()
     .notNull(),
 });
-
-// ==========================================
-// TABLE 6: inventory_items
-// Stores groceries tracked by each household.
-// ==========================================
 
 export const inventoryItems = pgTable("inventory_items", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -127,8 +97,8 @@ export const inventoryItems = pgTable("inventory_items", {
     }).notNull(),
     unit: text("unit").notNull(),
     location: text("location").notNull(),
-    purchaseDate: timestamp("purchase_date", { mode: "date" }),
-    expirationDate: timestamp("expiration_date", { mode: "date" }),
+    purchaseDate: date("purchase_date", { mode: "string" }),
+    expirationDate: date("expiration_date", { mode: "string" }),
     imageUrl: text("image_url"),
     status: text("status").notNull().default("available"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -138,11 +108,6 @@ export const inventoryItems = pgTable("inventory_items", {
     .defaultNow()
     .notNull(),
 });
-
-// ==========================================
-// TABLE 7: waste_logs
-// Records discarded food for waste analytics.
-// ==========================================
 
 export const wasteLogs = pgTable("waste_logs", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -162,28 +127,20 @@ export const wasteLogs = pgTable("waste_logs", {
     .notNull(),
 });
 
-// ==========================================
-// TABLE 8: recipes
-// Stores predefined recipes for recommendations.
-// ==========================================
-
 export const recipes = pgTable("recipes", {
     id: uuid("id").defaultRandom().primaryKey(),
     title: text("title").notNull(),
     description: text("description"),
     instructions: text("instructions").notNull(),
-    prepTimeMinutes: numeric("prep_time_minutes").notNull(),
+    prepTimeMinutes: integer("prep_time_minutes").notNull(),
     imageUrl: text("image_url"),
+    cuisine: text("cuisine"),
+    category: text("category"),
     createdBy: uuid("created_by").references(() => profiles.id),
     createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
-
-// ==========================================
-// TABLE 9: recipe_ingredients
-// Connects recipes and ingredients (many-to-many).
-// ==========================================
 
 export const recipeIngredients = pgTable(
     "recipe_ingredients",
@@ -206,12 +163,6 @@ export const recipeIngredients = pgTable(
     ]
 );
 
-// ==========================================
-// TABLE 10: saved_recipes
-// Tracks recipes saved by individual users.
-// Many-to-many between users and recipes.
-// ==========================================
-
 export const savedRecipes = pgTable(
     "saved_recipes",
     {
@@ -230,11 +181,6 @@ export const savedRecipes = pgTable(
     ]
 );
 
-// ==========================================
-// TABLE 11: meal_plans
-// Stores scheduled household meals.
-// ==========================================
-
 export const mealPlans = pgTable("meal_plans", {
     id: uuid("id").defaultRandom().primaryKey(),
     householdId: uuid("household_id")
@@ -246,7 +192,7 @@ export const mealPlans = pgTable("meal_plans", {
     plannedBy: uuid("planned_by")
     .notNull()
     .references(() => profiles.id),
-    plannedFor: timestamp("planned_for", { mode: "date" }).notNull(),
+    plannedFor: date("planned_for", { mode: "string" }).notNull(),
     mealType: text("meal_type").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()

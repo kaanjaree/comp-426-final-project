@@ -33,14 +33,14 @@ export default function ProfileMenu() {
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Open profile menu"
         aria-expanded={isOpen}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FCE5DB] font-semibold text-[#BD7660] transition hover:ring-2 hover:ring-[#FD7979]"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-peach-100 font-semibold text-peach-700 transition hover:ring-2 hover:ring-coral-500"
       >
         M
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-3 w-52 rounded-xl border border-[#ECEAE3] bg-white p-2 shadow-lg">
-          <div className="border-b border-[#F0EEE9] px-3 py-3">
+        <div className="absolute right-0 z-50 mt-3 w-52 rounded-xl border border-cream-400 bg-white p-2 shadow-lg">
+          <div className="border-b border-cream-300 px-3 py-3">
             <p className="text-sm font-semibold text-gray-800">My Account</p>
             <p className="mt-1 text-xs text-gray-400">FridgeFriend</p>
           </div>

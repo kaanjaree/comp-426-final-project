@@ -1,4 +1,3 @@
-
 import { requireUser } from "@/utils/supabase/auth";
 import RecipesClient from "./RecipesClient";
 

@@ -1,172 +1,191 @@
-
-import { db } from "@/db";
-import { households, householdMembers, profiles } from "@/db/schema";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 
-export const householdApiRouter = createTRPCRouter({
-  // Create a household for the current user
-  create: protectedProcedure.mutation(async ({ ctx }) => {
-    const [household] = await db
-      .insert(households)
-      .values({
-        name: "My Household",
-        createdBy: ctx.subject.id,
-      })
-      .returning();
+import { db } from "@/db";
+import { householdMembers, households } from "@/db/schema";
+import { getMembership } from "@/server/api/households";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { HouseholdMember, NewHousehold } from "@/server/models/inputs";
 
-    if (!household) {
-      throw new Error("Failed to create household.");
-    }
+const create = protectedProcedure
+  .input(NewHousehold)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
 
-    await db.insert(householdMembers).values({
-      householdId: household.id,
-      userId: ctx.subject.id,
-      role: "owner",
-    });
+    return db.transaction(async (tx) => {
+      const [household] = await tx
+        .insert(households)
+        .values({ name: input.name, createdBy: subject.id })
+        .returning();
 
-    return household;
-  }),
-
-  // Get the current user's household
-  getCurrent: protectedProcedure.query(async ({ ctx }) => {
-    const [membership] = await db
-      .select({
-        id: households.id,
-        name: households.name,
-        role: householdMembers.role,
-      })
-      .from(householdMembers)
-      .innerJoin(
-        households,
-        eq(householdMembers.householdId, households.id),
-      )
-      .where(eq(householdMembers.userId, ctx.subject.id))
-      .limit(1);
-
-    return membership ?? null;
-  }),
-
-  // List members of the current user's household
-  listMembers: protectedProcedure.query(async ({ ctx }) => {
-    const [membership] = await db
-      .select({
-        householdId: householdMembers.householdId,
-      })
-      .from(householdMembers)
-      .where(eq(householdMembers.userId, ctx.subject.id))
-      .limit(1);
-
-    if (!membership) {
-      return [];
-    }
-
-    const members = await db
-      .select({
-        id: profiles.id,
-        displayName: profiles.displayName,
-        email: profiles.email,
-        role: householdMembers.role,
-        joinedAt: householdMembers.joinedAt,
-      })
-      .from(householdMembers)
-      .innerJoin(
-        profiles,
-        eq(householdMembers.userId, profiles.id),
-      )
-      .where(
-        eq(householdMembers.householdId, membership.householdId),
-      )
-      .orderBy(householdMembers.joinedAt);
-
-    return members;
-  }),
-
-  // Add an existing user to a household (owner only)
-  addMember: protectedProcedure
-    .input((input: unknown) => {
-      if (
-        typeof input !== "object" ||
-        input === null ||
-        !("householdId" in input) ||
-        typeof input.householdId !== "string" ||
-        !("userId" in input) ||
-        typeof input.userId !== "string"
-      ) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "A household ID and user ID are required.",
-        });
-      }
-
-      return {
-        householdId: input.householdId,
-        userId: input.userId,
-      };
-    })
-    .mutation(async ({ ctx, input }) => {
-      const [ownership] = await db
-        .select()
-        .from(householdMembers)
-        .where(
-          and(
-            eq(householdMembers.householdId, input.householdId),
-            eq(householdMembers.userId, ctx.subject.id),
-            eq(householdMembers.role, "owner"),
-          ),
-        )
-        .limit(1);
-
-      if (!ownership) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only household owners can add members.",
-        });
-      }
-
-      const [user] = await db
-        .select({ id: profiles.id })
-        .from(profiles)
-        .where(eq(profiles.id, input.userId))
-        .limit(1);
-
-      if (!user) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "No registered user was found.",
-        });
-      }
-
-      const [existingMembership] = await db
-        .select()
-        .from(householdMembers)
-        .where(
-          and(
-            eq(householdMembers.householdId, input.householdId),
-            eq(householdMembers.userId, input.userId),
-          ),
-        )
-        .limit(1);
-
-      if (existingMembership) {
-        throw new TRPCError({
-          code: "CONFLICT",
-          message: "This user is already a member of the household.",
-        });
-      }
-
-      await db.insert(householdMembers).values({
-        householdId: input.householdId,
-        userId: input.userId,
-        role: "member",
+      await tx.insert(householdMembers).values({
+        householdId: household.id,
+        userId: subject.id,
+        role: "owner",
       });
 
-      return {
-        success: true,
-        householdId: input.householdId,
-        userId: input.userId,
-        role: "member",
-      };
-    }),
+      return household;
+    });
+  });
+
+const getCurrent = protectedProcedure.query(async ({ ctx }) => {
+  const { subject } = ctx;
+  const membership = await db.query.householdMembers.findFirst({
+    where: { userId: subject.id },
+    with: { household: true },
+    orderBy: { joinedAt: "desc" },
+  });
+
+  if (!membership) return null;
+
+  const { household, role } = membership;
+  return { id: household.id, name: household.name, role };
+});
+
+const listMine = protectedProcedure.query(async ({ ctx }) => {
+  const { subject } = ctx;
+  const memberships = await db.query.householdMembers.findMany({
+    where: { userId: subject.id },
+    with: { household: true },
+    orderBy: { joinedAt: "desc" },
+  });
+
+  return {
+    households: memberships.map(({ household, role }) => ({
+      id: household.id,
+      name: household.name,
+      role,
+    })),
+  };
+});
+
+const listMembers = protectedProcedure.query(async ({ ctx }) => {
+  const { subject } = ctx;
+  const membership = await getMembership(subject.id);
+
+  if (!membership) return [];
+
+  const members = await db.query.householdMembers.findMany({
+    where: { householdId: membership.householdId },
+    with: { profile: true },
+    orderBy: { joinedAt: "asc" },
+  });
+
+  return members.map(({ profile, role, joinedAt }) => ({
+    id: profile.id,
+    displayName: profile.displayName,
+    email: profile.email,
+    role,
+    joinedAt,
+  }));
+});
+
+const addMember = protectedProcedure
+  .input(HouseholdMember)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { householdId, userId } = input;
+
+    const callerMembership = await getMembership(subject.id, householdId);
+
+    if (callerMembership?.role !== "owner") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Only household owners can add members.",
+      });
+    }
+
+    const user = await db.query.profiles.findFirst({ where: { id: userId } });
+
+    if (!user) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "No registered user was found.",
+      });
+    }
+
+    if (await getMembership(userId, householdId)) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "This user is already a member of the household.",
+      });
+    }
+
+    await db
+      .insert(householdMembers)
+      .values({ householdId, userId, role: "member" });
+
+    return { success: true, householdId, userId, role: "member" };
+  });
+
+// Owners can remove anyone and anyone can leave, but the last owner can't leave.
+// Groceries and waste logs the person added stay with the household.
+const removeMember = protectedProcedure
+  .input(HouseholdMember)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { householdId, userId } = input;
+
+    const callerMembership = await getMembership(subject.id, householdId);
+
+    if (!callerMembership) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "You are not a member of this household.",
+      });
+    }
+
+    const isLeaving = userId === subject.id;
+
+    if (!isLeaving && callerMembership.role !== "owner") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Only household owners can remove other members.",
+      });
+    }
+
+    const targetMembership = isLeaving
+      ? callerMembership
+      : await getMembership(userId, householdId);
+
+    if (!targetMembership) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "This user is not a member of the household.",
+      });
+    }
+
+    if (targetMembership.role === "owner") {
+      const owners = await db.query.householdMembers.findMany({
+        where: { householdId, role: "owner" },
+      });
+
+      if (owners.length <= 1) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "The last owner can't leave. Make someone else an owner first.",
+        });
+      }
+    }
+
+    await db
+      .delete(householdMembers)
+      .where(
+        and(
+          eq(householdMembers.householdId, householdId),
+          eq(householdMembers.userId, userId),
+        ),
+      );
+
+    return { success: true, householdId, userId, removed: true };
+  });
+
+export const householdApiRouter = createTRPCRouter({
+  create: create,
+  getCurrent: getCurrent,
+  listMine: listMine,
+  listMembers: listMembers,
+  addMember: addMember,
+  removeMember: removeMember,
 });

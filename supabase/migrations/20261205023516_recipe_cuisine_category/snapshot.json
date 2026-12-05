@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4877da4b-b140-40d8-a32e-730c1b299592",
+  "prevIds": [
+    "bf284c39-99d3-46c5-b09c-9fed286ea444"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recipes",
+        "cuisine"
+      ],
+      "writes": [
+        "s|col|public.recipes.cuisine",
+        "n|col|public.recipes.cuisine",
+        "e|col|public.recipes.cuisine"
+      ],
+      "reads": [
+        "n|tbl|public.recipes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recipes",
+        "category"
+      ],
+      "writes": [
+        "s|col|public.recipes.category",
+        "n|col|public.recipes.category",
+        "e|col|public.recipes.category"
+      ],
+      "reads": [
+        "n|tbl|public.recipes",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipes",
+        "name": "cuisine",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "recipes",
+        "name": "category",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

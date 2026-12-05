@@ -1,20 +1,9 @@
-
-/**
- * Defines the tRPC context and procedure stems used by FridgeFriend.
- *
- * The context includes the currently authenticated user,
- * verified through Supabase Auth.
- *
- * publicProcedure: API routes available without authentication.
- * protectedProcedure: API routes available only to signed-in users.
- */
-
 import { createSupabaseServerClient } from "@/utils/supabase/clients/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
+import { ZodError } from "zod";
 import type { Subject } from "../models/auth";
 
-/** Define the context */
 interface CreateContextOptions {
   subject: Subject | null;
 }
@@ -25,7 +14,6 @@ const createInnerTRPCContext = ({ subject }: CreateContextOptions) => {
   };
 };
 
-/** Create the context using the current Supabase session */
 export const createTRPCContext = async () => {
   const supabase = await createSupabaseServerClient();
 
@@ -41,19 +29,27 @@ export const createTRPCContext = async () => {
   });
 };
 
-/** Initialize tRPC */
 const t = initTRPC
   .context<Awaited<ReturnType<typeof createTRPCContext>>>()
   .create({
     transformer: superjson,
+    // When an input fails its zod schema, send the first problem's message
+    errorFormatter({ shape, error }) {
+      if (error.cause instanceof ZodError) {
+        return {
+          ...shape,
+          message: error.cause.issues[0]?.message ?? shape.message,
+        };
+      }
+
+      return shape;
+    },
   });
 
-/** Create a server-side caller */
 export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
-/** Middleware for timing procedure execution */
 const timingMiddleware = t.middleware(async ({ next, path }) => {
   const start = Date.now();
 
@@ -66,10 +62,8 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
   return result;
 });
 
-/** Public (unauthenticated) procedure */
 export const publicProcedure = t.procedure.use(timingMiddleware);
 
-/** Protected (authenticated) procedure */
 export const protectedProcedure = t.procedure
   .use(timingMiddleware)
   .use(({ ctx, next }) => {

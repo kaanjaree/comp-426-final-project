@@ -1,0 +1,117 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "bf284c39-99d3-46c5-b09c-9fed286ea444",
+  "prevIds": [
+    "ef2a6d68-4682-4ac1-8452-8f493947f403"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "inventory_items",
+        "purchase_date"
+      ],
+      "writes": [
+        "s|colprop|public.inventory_items.purchase_date.type",
+        "s|colprop|public.inventory_items.purchase_date.default"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|col|public.inventory_items.purchase_date"
+      ],
+      "sqlHash": "fe8e54fc87711fad"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "inventory_items",
+        "expiration_date"
+      ],
+      "writes": [
+        "s|colprop|public.inventory_items.expiration_date.type",
+        "s|colprop|public.inventory_items.expiration_date.default"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_items",
+        "n|sch|public",
+        "n|col|public.inventory_items.expiration_date"
+      ],
+      "sqlHash": "a6c4e3b2df0aee35"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "meal_plans",
+        "planned_for"
+      ],
+      "writes": [
+        "s|colprop|public.meal_plans.planned_for.type",
+        "s|colprop|public.meal_plans.planned_for.default"
+      ],
+      "reads": [
+        "n|tbl|public.meal_plans",
+        "n|sch|public",
+        "n|col|public.meal_plans.planned_for"
+      ],
+      "sqlHash": "394d452a4fa28cf3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "recipes",
+        "prep_time_minutes"
+      ],
+      "writes": [
+        "s|colprop|public.recipes.prep_time_minutes.type",
+        "s|colprop|public.recipes.prep_time_minutes.default"
+      ],
+      "reads": [
+        "n|tbl|public.recipes",
+        "n|sch|public",
+        "n|col|public.recipes.prep_time_minutes"
+      ],
+      "sqlHash": "365e7852866fccde"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"inventory_items\",\"purchase_date\"]",
+      "set": {
+        "type": "date"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"inventory_items\",\"expiration_date\"]",
+      "set": {
+        "type": "date"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"meal_plans\",\"planned_for\"]",
+      "set": {
+        "type": "date"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"recipes\",\"prep_time_minutes\"]",
+      "set": {
+        "type": "integer"
+      }
+    }
+  ]
+}

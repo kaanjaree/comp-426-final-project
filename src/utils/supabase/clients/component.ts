@@ -1,8 +1,3 @@
-/**
- * This file defines the Supabase client used on
- * the client side of the application.
- */
-
 import { createBrowserClient } from "@supabase/ssr";
 
 export function createSupabaseComponentClient() {

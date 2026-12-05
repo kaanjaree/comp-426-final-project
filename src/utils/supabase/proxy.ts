@@ -1,9 +1,3 @@
-
-/**
- * Helper used by the Next.js proxy to refresh the user's
- * Supabase authentication session on every request.
- */
-
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 

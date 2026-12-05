@@ -1,12 +1,3 @@
-
-/**
- * This file defines the Supabase client used on the
- * server side of the application.
- *
- * It reads and writes Supabase auth cookies using
- * the cookies() function from next/headers.
- */
-
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 

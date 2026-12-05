@@ -1,8 +1,3 @@
-
-/**
- * Configuration for the FridgeFriend server-side tRPC API.
- */
-
 import {
   createCallerFactory,
   createTRPCRouter,
@@ -16,7 +11,6 @@ import { recipesApiRouter } from "./routers/recipes";
 import { mealPlansApiRouter } from "./routers/mealPlans";
 import { analyticsApiRouter } from "./routers/analytics";
 
-/** Primary router for the API server. */
 export const appRouter = createTRPCRouter({
   profiles: profilesApiRouter,
   household: householdApiRouter,

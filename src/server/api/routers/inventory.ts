@@ -1,452 +1,255 @@
+import { TRPCError } from "@trpc/server";
+import { EmptyFilter, eq } from "drizzle-orm";
 
 import { db } from "@/db";
+import { ingredients, inventoryItems, wasteLogs } from "@/db/schema";
+import { findHouseholdId, requireHouseholdId } from "@/server/api/households";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import {
-  householdMembers,
-  inventoryItems,
-  ingredients,
-  wasteLogs,
-} from "@/db/schema";
-import {
-  createTRPCRouter,
-  protectedProcedure,
-} from "@/server/api/trpc";
-import {
-  eq,
-  and,
-  ilike,
-  lte,
-  isNotNull,
-  asc,
-} from "drizzle-orm";
+  ExpiringFilters,
+  InventoryFilters,
+  InventoryItemIdentity,
+  InventoryItemUpdate,
+  NewInventoryItem,
+  WastedItem,
+} from "@/server/models/inputs";
+import { daysFromToday, daysUntil } from "@/utils/dates";
 
-export const inventoryApiRouter = createTRPCRouter({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const membership = await db
-      .select({ householdId: householdMembers.householdId })
-      .from(householdMembers)
-      .where(eq(householdMembers.userId, ctx.subject.id))
-      .limit(1);
+async function requireItemHousehold(userId: string, itemId: string) {
+  const item = await db.query.inventoryItems.findFirst({
+    columns: { householdId: true },
+    where: { id: itemId },
+  });
 
-    if (membership.length === 0) return [];
+  if (!item) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Grocery not found." });
+  }
 
-    const items = await db
-      .select({
-        id: inventoryItems.id,
-        ingredientId: inventoryItems.ingredientId,
-        name: ingredients.name,
-        category: ingredients.category,
-        quantity: inventoryItems.quantity,
-        unit: inventoryItems.unit,
-        location: inventoryItems.location,
-        purchaseDate: inventoryItems.purchaseDate,
-        expirationDate: inventoryItems.expirationDate,
-        status: inventoryItems.status,
-        imageUrl: inventoryItems.imageUrl,
+  return requireHouseholdId(userId, item.householdId);
+}
+
+const list = protectedProcedure
+  .input(InventoryFilters)
+  .query(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { category, location, status } = input;
+
+    const householdId = await findHouseholdId(subject.id, input.householdId);
+
+    if (!householdId) return [];
+
+    const items = await db.query.inventoryItems.findMany({
+      where: {
+        householdId,
+        status: status ?? "available",
+        location: location ? { ilike: location } : EmptyFilter,
+        ingredient: category ? { category: { ilike: category } } : EmptyFilter,
+      },
+      with: { ingredient: true },
+      orderBy: { expirationDate: "asc" },
+    });
+
+    return items.map(({ ingredient, ...item }) => ({
+      ...item,
+      name: ingredient.name,
+      category: ingredient.category,
+    }));
+  });
+
+const getExpiring = protectedProcedure
+  .input(ExpiringFilters)
+  .query(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { daysAhead } = input;
+
+    const householdId = await findHouseholdId(subject.id, input.householdId);
+
+    if (!householdId) return [];
+
+    const items = await db.query.inventoryItems.findMany({
+      where: {
+        householdId,
+        status: "available",
+        expirationDate: { isNotNull: true, lte: daysFromToday(daysAhead) },
+      },
+      with: { ingredient: true },
+      orderBy: { expirationDate: "asc" },
+    });
+
+    return items.map(({ ingredient, ...item }) => ({
+      ...item,
+      name: ingredient.name,
+      category: ingredient.category,
+      daysRemaining: item.expirationDate
+        ? daysUntil(item.expirationDate)
+        : null,
+    }));
+  });
+
+const create = protectedProcedure
+  .input(NewInventoryItem)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const householdId = await requireHouseholdId(subject.id, input.householdId);
+
+    if (input.purchaseId) {
+      const purchase = await db.query.groceryPurchases.findFirst({
+        where: { id: input.purchaseId, householdId },
+      });
+
+      if (!purchase) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Purchase not found.",
+        });
+      }
+    }
+
+    // Reuse the ingredient if one with this name exists (ignoring case)
+    const existingIngredient = await db.query.ingredients.findFirst({
+      where: { name: { ilike: input.name } },
+    });
+
+    let ingredientId = existingIngredient?.id;
+
+    if (!ingredientId) {
+      const [newIngredient] = await db
+        .insert(ingredients)
+        .values({ name: input.name, category: input.category })
+        .returning({ id: ingredients.id });
+
+      ingredientId = newIngredient.id;
+    }
+
+    const [newItem] = await db
+      .insert(inventoryItems)
+      .values({
+        householdId,
+        ingredientId,
+        purchaseId: input.purchaseId,
+        addedBy: subject.id,
+        quantity: String(input.quantity),
+        unit: input.unit,
+        location: input.location,
+        purchaseDate: input.purchaseDate,
+        expirationDate: input.expirationDate,
+        imageUrl: input.imageUrl,
       })
-      .from(inventoryItems)
-      .innerJoin(
-        ingredients,
-        eq(inventoryItems.ingredientId, ingredients.id),
-      )
-      .where(
-        and(
-          eq(inventoryItems.householdId, membership[0].householdId),
-          eq(inventoryItems.status, "available"),
-        ),
+      .returning();
+
+    return newItem;
+  });
+
+const update = protectedProcedure
+  .input(InventoryItemUpdate)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { id, quantity, ...fields } = input;
+
+    await requireItemHousehold(subject.id, id);
+
+    const [updatedItem] = await db
+      .update(inventoryItems)
+      .set({
+        ...fields,
+        quantity: quantity === undefined ? undefined : String(quantity),
+        updatedAt: new Date(),
+      })
+      .where(eq(inventoryItems.id, id))
+      .returning();
+
+    return updatedItem;
+  });
+
+const deleteItem = protectedProcedure
+  .input(InventoryItemIdentity)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { id } = input;
+
+    await requireItemHousehold(subject.id, id);
+
+    // Items with waste history are only marked discarded, to keep the waste stats
+    const wasteLog = await db.query.wasteLogs.findFirst({
+      where: { inventoryItemId: id },
+    });
+    const keptForWasteHistory = Boolean(wasteLog);
+
+    if (keptForWasteHistory) {
+      await db
+        .update(inventoryItems)
+        .set({ status: "discarded", updatedAt: new Date() })
+        .where(eq(inventoryItems.id, id));
+    } else {
+      await db.delete(inventoryItems).where(eq(inventoryItems.id, id));
+    }
+
+    return { success: true, id, deleted: true, keptForWasteHistory };
+  });
+
+// Logs waste and lowers the quantity in one transaction. Without quantityWasted
+// (or when all of it is wasted) the item becomes discarded.
+const markWasted = protectedProcedure
+  .input(WastedItem)
+  .mutation(async ({ ctx, input }) => {
+    const { subject } = ctx;
+    const { id, reason, quantityWasted } = input;
+
+    return db.transaction(async (tx) => {
+      const item = await tx.query.inventoryItems.findFirst({
+        where: { id, status: "available" },
+      });
+
+      if (!item) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Grocery not found or already discarded.",
+        });
+      }
+
+      await requireHouseholdId(subject.id, item.householdId);
+
+      const currentQuantity = Number(item.quantity);
+      const wasted = Math.min(
+        quantityWasted ?? currentQuantity,
+        currentQuantity,
       );
+      const remaining = currentQuantity - wasted;
+      const status = remaining > 0 ? "available" : "discarded";
 
-    return items;
-  }),
-
-  getExpiring: protectedProcedure.query(async ({ ctx }) => {
-    const membership = await db
-      .select({ householdId: householdMembers.householdId })
-      .from(householdMembers)
-      .where(eq(householdMembers.userId, ctx.subject.id))
-      .limit(1);
-
-    if (membership.length === 0) return [];
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const threeDaysFromNow = new Date(today);
-    threeDaysFromNow.setDate(today.getDate() + 3);
-    threeDaysFromNow.setHours(23, 59, 59, 999);
-
-    const items = await db
-      .select({
-        id: inventoryItems.id,
-        name: ingredients.name,
-        category: ingredients.category,
-        quantity: inventoryItems.quantity,
-        unit: inventoryItems.unit,
-        location: inventoryItems.location,
-        expirationDate: inventoryItems.expirationDate,
-      })
-      .from(inventoryItems)
-      .innerJoin(
-        ingredients,
-        eq(inventoryItems.ingredientId, ingredients.id),
-      )
-      .where(
-        and(
-          eq(inventoryItems.householdId, membership[0].householdId),
-          eq(inventoryItems.status, "available"),
-          isNotNull(inventoryItems.expirationDate),
-          lte(inventoryItems.expirationDate, threeDaysFromNow),
-        ),
-      )
-      .orderBy(asc(inventoryItems.expirationDate));
-
-    return items;
-  }),
-
-  create: protectedProcedure
-    .input((input: unknown) => {
-      if (!input || typeof input !== "object") {
-        throw new Error("Invalid grocery information.");
-      }
-
-      const data = input as Record<string, unknown>;
-
-      const requiredStrings = [
-        "name",
-        "category",
-        "unit",
-        "location",
-      ] as const;
-
-      for (const field of requiredStrings) {
-        if (
-          typeof data[field] !== "string" ||
-          !data[field].trim()
-        ) {
-          throw new Error(`${field} is required.`);
-        }
-      }
-
-      const quantity = Number(data.quantity);
-
-      if (!Number.isFinite(quantity) || quantity <= 0) {
-        throw new Error("Quantity must be greater than zero.");
-      }
-
-      const isValidDate = (value: unknown) =>
-        value === null ||
-        value === undefined ||
-        (value instanceof Date && !Number.isNaN(value.getTime())) ||
-        (typeof value === "string" &&
-          !Number.isNaN(Date.parse(value)));
-
-      if (
-        !isValidDate(data.purchaseDate) ||
-        !isValidDate(data.expirationDate)
-      ) {
-        throw new Error("Please provide valid dates.");
-      }
-
-      return {
-        name: (data.name as string).trim(),
-        category: (data.category as string).trim(),
-        quantity,
-        unit: (data.unit as string).trim(),
-        location: (data.location as string).trim(),
-        purchaseDate:
-          data.purchaseDate instanceof Date
-            ? data.purchaseDate
-            : typeof data.purchaseDate === "string"
-              ? new Date(data.purchaseDate)
-              : null,
-        expirationDate:
-          data.expirationDate instanceof Date
-            ? data.expirationDate
-            : typeof data.expirationDate === "string"
-              ? new Date(data.expirationDate)
-              : null,
-      };
-    })
-    .mutation(async ({ ctx, input }) => {
-      const membership = await db
-        .select({ householdId: householdMembers.householdId })
-        .from(householdMembers)
-        .where(eq(householdMembers.userId, ctx.subject.id))
-        .limit(1);
-
-      if (membership.length === 0) {
-        throw new Error("You do not belong to a household.");
-      }
-
-      const householdId = membership[0].householdId;
-
-      const existingIngredient = await db
-        .select({ id: ingredients.id })
-        .from(ingredients)
-        .where(ilike(ingredients.name, input.name))
-        .limit(1);
-
-      let ingredientId: string;
-
-      if (existingIngredient.length > 0) {
-        ingredientId = existingIngredient[0].id;
-      } else {
-        const [newIngredient] = await db
-          .insert(ingredients)
-          .values({
-            name: input.name,
-            category: input.category,
-          })
-          .returning({ id: ingredients.id });
-
-        if (!newIngredient) {
-          throw new Error("Unable to create ingredient.");
-        }
-
-        ingredientId = newIngredient.id;
-      }
-
-      const [newItem] = await db
-        .insert(inventoryItems)
+      const [wasteLog] = await tx
+        .insert(wasteLogs)
         .values({
-          householdId,
-          ingredientId,
-          addedBy: ctx.subject.id,
-          quantity: String(input.quantity),
-          unit: input.unit,
-          location: input.location,
-          purchaseDate: input.purchaseDate,
-          expirationDate: input.expirationDate,
+          inventoryItemId: item.id,
+          householdId: item.householdId,
+          quantityWasted: String(wasted),
+          reason,
         })
-        .returning();
+        .returning({ id: wasteLogs.id });
 
-      if (!newItem) {
-        throw new Error("Unable to add grocery to inventory.");
-      }
-
-      return newItem;
-    }),
-
-  update: protectedProcedure
-    .input((input: unknown) => {
-      if (!input || typeof input !== "object") {
-        throw new Error("Invalid grocery information.");
-      }
-
-      const data = input as Record<string, unknown>;
-
-      if (typeof data.id !== "string" || !data.id.trim()) {
-        throw new Error("Grocery ID is required.");
-      }
-
-      if (
-        typeof data.unit !== "string" ||
-        !data.unit.trim()
-      ) {
-        throw new Error("Unit is required.");
-      }
-
-      if (
-        typeof data.location !== "string" ||
-        !data.location.trim()
-      ) {
-        throw new Error("Location is required.");
-      }
-
-      const quantity = Number(data.quantity);
-
-      if (!Number.isFinite(quantity) || quantity <= 0) {
-        throw new Error("Quantity must be greater than zero.");
-      }
-
-      const isValidDate = (value: unknown) =>
-        value === null ||
-        value === undefined ||
-        (value instanceof Date && !Number.isNaN(value.getTime())) ||
-        (typeof value === "string" &&
-          !Number.isNaN(Date.parse(value)));
-
-      if (
-        !isValidDate(data.purchaseDate) ||
-        !isValidDate(data.expirationDate)
-      ) {
-        throw new Error("Please provide valid dates.");
-      }
-
-      return {
-        id: data.id.trim(),
-        quantity,
-        unit: data.unit.trim(),
-        location: data.location.trim(),
-        purchaseDate:
-          data.purchaseDate instanceof Date
-            ? data.purchaseDate
-            : typeof data.purchaseDate === "string"
-              ? new Date(data.purchaseDate)
-              : null,
-        expirationDate:
-          data.expirationDate instanceof Date
-            ? data.expirationDate
-            : typeof data.expirationDate === "string"
-              ? new Date(data.expirationDate)
-              : null,
-      };
-    })
-    .mutation(async ({ ctx, input }) => {
-      const membership = await db
-        .select({ householdId: householdMembers.householdId })
-        .from(householdMembers)
-        .where(eq(householdMembers.userId, ctx.subject.id))
-        .limit(1);
-
-      if (membership.length === 0) {
-        throw new Error("You do not belong to a household.");
-      }
-
-      const [updatedItem] = await db
+      await tx
         .update(inventoryItems)
         .set({
-          quantity: String(input.quantity),
-          unit: input.unit,
-          location: input.location,
-          purchaseDate: input.purchaseDate,
-          expirationDate: input.expirationDate,
+          quantity: String(remaining > 0 ? remaining : currentQuantity),
+          status,
           updatedAt: new Date(),
         })
-        .where(
-          and(
-            eq(inventoryItems.id, input.id),
-            eq(inventoryItems.householdId, membership[0].householdId),
-            eq(inventoryItems.status, "available"),
-          ),
-        )
-        .returning();
-
-      if (!updatedItem) {
-        throw new Error("Grocery not found or could not be updated.");
-      }
-
-      return updatedItem;
-    }),
-
-  delete: protectedProcedure
-    .input((input: unknown) => {
-      if (!input || typeof input !== "object") {
-        throw new Error("Invalid grocery information.");
-      }
-
-      const data = input as Record<string, unknown>;
-
-      if (typeof data.id !== "string" || !data.id.trim()) {
-        throw new Error("Grocery ID is required.");
-      }
+        .where(eq(inventoryItems.id, item.id));
 
       return {
-        id: data.id.trim(),
+        success: true,
+        itemId: item.id,
+        wasteLogId: wasteLog.id,
+        status,
       };
-    })
-    .mutation(async ({ ctx, input }) => {
-      const membership = await db
-        .select({ householdId: householdMembers.householdId })
-        .from(householdMembers)
-        .where(eq(householdMembers.userId, ctx.subject.id))
-        .limit(1);
+    });
+  });
 
-      if (membership.length === 0) {
-        throw new Error("You do not belong to a household.");
-      }
-
-      const [deletedItem] = await db
-        .delete(inventoryItems)
-        .where(
-          and(
-            eq(inventoryItems.id, input.id),
-            eq(
-              inventoryItems.householdId,
-              membership[0].householdId,
-            ),
-          ),
-        )
-        .returning({ id: inventoryItems.id });
-
-      if (!deletedItem) {
-        throw new Error("Grocery not found or could not be deleted.");
-      }
-
-      return deletedItem;
-    }),
-
-  markWasted: protectedProcedure
-    .input((input: unknown) => {
-      if (!input || typeof input !== "object") {
-        throw new Error("Invalid food waste information.");
-      }
-
-      const data = input as Record<string, unknown>;
-
-      if (typeof data.id !== "string" || !data.id.trim()) {
-        throw new Error("Grocery ID is required.");
-      }
-
-      if (typeof data.reason !== "string" || !data.reason.trim()) {
-        throw new Error("Please provide a reason for wasting this item.");
-      }
-
-      return {
-        id: data.id.trim(),
-        reason: data.reason.trim(),
-      };
-    })
-    .mutation(async ({ ctx, input }) => {
-      const membership = await db
-        .select({ householdId: householdMembers.householdId })
-        .from(householdMembers)
-        .where(eq(householdMembers.userId, ctx.subject.id))
-        .limit(1);
-
-      if (membership.length === 0) {
-        throw new Error("You do not belong to a household.");
-      }
-
-      const householdId = membership[0].householdId;
-
-      return await db.transaction(async (tx) => {
-        const [item] = await tx
-          .select()
-          .from(inventoryItems)
-          .where(
-            and(
-              eq(inventoryItems.id, input.id),
-              eq(inventoryItems.householdId, householdId),
-              eq(inventoryItems.status, "available"),
-            ),
-          )
-          .limit(1);
-
-        if (!item) {
-          throw new Error("Grocery not found or already discarded.");
-        }
-
-        await tx.insert(wasteLogs).values({
-          inventoryItemId: item.id,
-          householdId,
-          quantityWasted: item.quantity,
-          reason: input.reason,
-        });
-
-        const [updatedItem] = await tx
-          .update(inventoryItems)
-          .set({
-            status: "discarded",
-            updatedAt: new Date(),
-          })
-          .where(eq(inventoryItems.id, item.id))
-          .returning();
-
-        if (!updatedItem) {
-          throw new Error("Unable to update inventory item.");
-        }
-
-        return { success: true };
-      });
-    }),
+export const inventoryApiRouter = createTRPCRouter({
+  list: list,
+  getExpiring: getExpiring,
+  create: create,
+  update: update,
+  delete: deleteItem,
+  markWasted: markWasted,
 });

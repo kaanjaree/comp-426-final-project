@@ -1,8 +1,3 @@
-
-/**
- * Helper file for uploading images to Supabase Storage.
- */
-
 import type { Subject } from "@/utils/supabase/auth";
 import type { SupabaseClient } from "@supabase/supabase-js";
 

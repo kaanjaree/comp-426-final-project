@@ -1,5 +1,53 @@
 @import "tailwindcss";
 
+@theme {
+  --color-coral-50: #fff0ed;
+  --color-coral-100: #fcebec;
+  --color-coral-150: #fce9e7;
+  --color-coral-200: #f6c9c0;
+  --color-coral-500: #fd7979;
+  --color-coral-550: #f56b6b;
+  --color-coral-600: #eb6868;
+  --color-coral-650: #e66f6f;
+  --color-coral-700: #e57972;
+  --color-coral-750: #d96565;
+  --color-coral-800: #c76e64;
+  --color-coral-900: #c45f5f;
+  --color-cream-50: #faf9f6;
+  --color-cream-100: #f5f4f0;
+  --color-cream-150: #f5f3ef;
+  --color-cream-200: #f3f1eb;
+  --color-cream-300: #f0eee9;
+  --color-cream-400: #eceae3;
+  --color-cream-500: #eae8e1;
+  --color-cream-600: #e5e2da;
+  --color-cream-700: #d9d5ca;
+  --color-honey-50: #fff4e5;
+  --color-honey-100: #fff2df;
+  --color-honey-200: #e8dccb;
+  --color-honey-500: #d69a51;
+  --color-honey-600: #b77a37;
+  --color-honey-700: #a47748;
+  --color-ink: #292d29;
+  --color-leaf-50: #edf4ea;
+  --color-leaf-100: #eaf3e9;
+  --color-leaf-150: #e8f1e3;
+  --color-leaf-400: #8da47e;
+  --color-leaf-500: #6e9870;
+  --color-leaf-600: #66835d;
+  --color-leaf-650: #637b59;
+  --color-leaf-700: #536f49;
+  --color-leaf-800: #506848;
+  --color-peach-100: #fce5db;
+  --color-peach-600: #d47d6c;
+  --color-peach-700: #bd7660;
+  --color-sage-50: #f3f6ee;
+  --color-sage-100: #f0f3ea;
+  --color-sage-200: #dce8d6;
+  --color-sage-500: #77846f;
+  --color-sage-700: #53634b;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

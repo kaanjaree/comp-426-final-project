@@ -1,9 +1,3 @@
-
-/**
- * Provides the tRPC client and React Query client
- * to Client Components throughout FridgeFriend.
- */
-
 "use client";
 
 import {
